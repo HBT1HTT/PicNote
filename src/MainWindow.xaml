@@ -1,0 +1,401 @@
+<Window x:Class="PicNote.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PicNote" Height="660" Width="1120" MinHeight="420" MinWidth="720"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        AllowsTransparency="True" Background="Transparent"
+        TextElement.Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Window.Resources>
+        <Style x:Key="ToolBtn" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElevatedBg}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource BorderBrushKey}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FlyItem" TargetType="Button">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="14,0,26,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Margin="2,1">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElevatedBg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="LinkBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElevatedBg}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Title-bar tab item -->
+        <Style x:Key="TabStripItem" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="CornerRadius" Value="6,6,0,0"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="2,2,2,0"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ElevatedBg}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ElevatedBg}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="WindowFrame" Background="{DynamicResource AppBg}"
+            BorderBrush="{DynamicResource WindowBorder}" BorderThickness="1" CornerRadius="10"
+            ClipToBounds="True">
+        <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="32"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="48"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== Title bar ===== -->
+        <Border x:Name="TitleBar" Grid.Row="0" Background="{DynamicResource PanelBg}"
+                BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,0,1"
+                CornerRadius="9,9,0,0">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: logo / menu / search -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                <Viewbox Width="18" Height="18" Margin="0,0,10,0">
+                    <Grid Width="100" Height="100">
+                        <Path Data="{StaticResource AppLogoBase}" Fill="{DynamicResource AccentBrush}"/>
+                        <Path Data="{StaticResource AppLogoPaper}" Fill="#F8FAF9"/>
+                        <Path Data="{StaticResource AppLogoHoles}" Fill="#96CDCD"/>
+                        <Path Data="{StaticResource AppLogoTitle}" Fill="#2E7D7E"/>
+                        <Path Data="{StaticResource AppLogoLines}" Fill="#A3C4C3"/>
+                        <Path Data="{StaticResource AppLogoPencil}" Fill="#FFB4A2"/>
+                        <Path Data="{StaticResource AppLogoTip}" Fill="#1E1E1E"/>
+                    </Grid>
+                </Viewbox>
+                <Border Width="1" Height="20" Background="{DynamicResource BorderBrushKey}" Margin="4,0"/>
+                <Button x:Name="MenuBtn" Style="{StaticResource ToolBtn}" Click="MenuBtn_Click" ToolTip="菜单">
+                    <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoMenu}" Width="16" Height="16"/>
+                </Button>
+                <Border Width="1" Height="20" Background="{DynamicResource BorderBrushKey}" Margin="4,0"/>
+                <Button Style="{StaticResource ToolBtn}" Click="Find_Click" ToolTip="查找 (Ctrl+F)">
+                    <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoSearch}" Width="16" Height="16"/>
+                </Button>
+                <Border Width="1" Height="20" Background="{DynamicResource BorderBrushKey}" Margin="4,0"/>
+            </StackPanel>
+
+            <!-- Center: document tabs live in the title bar -->
+            <ScrollViewer Grid.Column="1" VerticalAlignment="Stretch" Margin="6,0,6,0"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Focusable="False" PanningMode="HorizontalOnly">
+            <ItemsControl x:Name="TabStrip" VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource TabStripItem}" MouseLeftButtonDown="TabItem_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                           FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="*" Foreground="{DynamicResource AccentBrush}"
+                                           Margin="4,0,0,0" FontWeight="Bold"
+                                           Visibility="{Binding DirtyVisibility}"/>
+                                <Path Data="{StaticResource IcoClose}" Style="{StaticResource IconStroke}"
+                                      Width="10" Height="10" Margin="8,0,0,0" Cursor="Hand"
+                                      MouseLeftButtonDown="TabClose_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Right: new tab / recent / window controls -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,2,0">
+                <Button Style="{StaticResource ToolBtn}" Click="New_Click" ToolTip="新建标签 (Ctrl+N)">
+                    <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoPlus}" Width="15" Height="15"/>
+                </Button>
+                <Button x:Name="RecentBtn" Style="{StaticResource ToolBtn}" Click="RecentBtn_Click" ToolTip="最近文件">
+                    <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoChevronDown}" Width="14" Height="14"/>
+                </Button>
+                <Border Width="1" Height="20" Background="{DynamicResource BorderBrushKey}" Margin="4,0"/>
+                <Button Style="{StaticResource ToolBtn}" Click="Minimize_Click" ToolTip="最小化" Width="38">
+                    <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoMinimize}" Width="15" Height="15"/>
+                </Button>
+                <Button x:Name="MaxBtn" Style="{StaticResource ToolBtn}" Click="Maximize_Click" ToolTip="最大化" Width="38">
+                    <Path x:Name="MaxIcon" Style="{StaticResource IconStroke}" Data="{StaticResource IcoMaximize}" Width="14" Height="14"/>
+                </Button>
+                <Button Style="{StaticResource ToolBtn}" Click="Close_Click" ToolTip="关闭" Width="38">
+                    <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoClose}" Width="14" Height="14"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+        </Border>
+
+        <!-- ===== Content ===== -->
+        <Grid Grid.Row="1">
+
+            <!-- Welcome / empty state -->
+            <Grid x:Name="WelcomePanel" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Grid Width="168" Height="168" Margin="0,0,26,0" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource ElevatedBg}" CornerRadius="36" Opacity="0.55"/>
+                            <Image Source="Resources/app-hero.png" Width="152" Height="152" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
+                        <TextBlock x:Name="BrandText" Text="PicNote" FontSize="112" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                                   FontFamily="Segoe UI" Margin="0,0,0,10"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
+                        <Button Style="{StaticResource LinkBtn}" Click="Open_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoFolder}" Width="12" Height="12" Margin="0,0,5,0"/>
+                                <TextBlock Text="打开文件对话框"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkBtn}" Click="OpenLast_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconFill}" Data="{StaticResource IcoPlayNext}" Width="12" Height="12" Margin="0,0,5,0"/>
+                                <TextBlock Text="打开最后一个文件"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource LinkBtn}" Click="PasteNew_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoPaste}" Width="12" Height="12" Margin="0,0,5,0"/>
+                                <TextBlock Text="粘贴"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Editor area -->
+            <Grid x:Name="EditorArea" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TabControl x:Name="Tabs" Grid.Row="0" Background="{DynamicResource AppBg}" BorderThickness="0"
+                            SelectionChanged="Tabs_SelectionChanged" Margin="0">
+                    <TabControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" MinWidth="110">
+                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                           FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="*" Foreground="{DynamicResource AccentBrush}" Margin="4,0,0,0" FontWeight="Bold"
+                                           Visibility="{Binding DirtyVisibility}"/>
+                                <Path Data="{StaticResource IcoClose}" Style="{StaticResource IconStroke}"
+                                      Width="10" Height="10" Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonDown="TabClose_Click"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </TabControl.ItemTemplate>
+                    <TabControl.ContentTemplate>
+                        <DataTemplate>
+                            <Grid Background="{DynamicResource EditorBg}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="52"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Tag="LineNumberGutter" Grid.Column="0" Background="{DynamicResource EditorBg}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,1,0" ClipToBounds="True">
+                                    <TextBlock x:Name="LineNumbers" Text="1" Foreground="{DynamicResource LineNumberBrush}"
+                                               FontFamily="Consolas" FontSize="13" TextAlignment="Right" Padding="0,6,8,0"
+                                               VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
+                                </Border>
+                                <RichTextBox x:Name="Editor" Grid.Column="1" BorderThickness="0" Background="{DynamicResource EditorBg}"
+                                             Foreground="{DynamicResource EditorText}" FontFamily="Consolas" FontSize="13"
+                                             Padding="6,6,6,6" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                             AcceptsReturn="True" AcceptsTab="True" TextChanged="Editor_TextChanged"
+                                             SelectionChanged="Editor_SelectionChanged" GotKeyboardFocus="Editor_GotFocus"
+                                             SelectionBrush="{DynamicResource SelectionBrush}" IsReadOnlyCaretVisible="True"/>
+                            </Grid>
+                        </DataTemplate>
+                    </TabControl.ContentTemplate>
+                </TabControl>
+
+                <!-- Find bar -->
+                <Border x:Name="FindBar" Grid.Row="0" Visibility="Collapsed" Background="{DynamicResource PanelBg}"
+                        BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,0,1" Padding="10,6" VerticalAlignment="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="查找：" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12"/>
+                        <TextBox x:Name="FindBox" Width="280" Height="26" Background="{DynamicResource EditorBg}"
+                                 Foreground="{DynamicResource EditorText}" BorderBrush="{DynamicResource BorderBrushKey}"
+                                 Padding="4,3" FontSize="12" KeyDown="FindBox_KeyDown"/>
+                        <Button Content="下一个" Style="{StaticResource ToolBtn}" Width="72" Click="FindNext_Click" Margin="6,0,0,0"/>
+                        <Button Style="{StaticResource ToolBtn}" Click="CloseFind_Click" Margin="4,0,0,0" ToolTip="关闭">
+                            <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoClose}" Width="12" Height="12"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Popup menus -->
+            <Popup x:Name="MenuPopup" PlacementTarget="{Binding ElementName=MenuBtn}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                   PopupAnimation="None" HorizontalOffset="-20" VerticalOffset="-18">
+                <Grid Margin="20">
+                    <Border Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="200">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="12" ShadowDepth="1" Opacity="0.28" Color="#000000"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <Button Style="{StaticResource FlyItem}" Content="新建           Ctrl+N" Click="New_Click"/>
+                        <Button Style="{StaticResource FlyItem}" Content="打开...        Ctrl+O" Click="Open_Click"/>
+                        <Button Style="{StaticResource FlyItem}" Content="保存           Ctrl+S" Click="Save_Click"/>
+                        <Button Style="{StaticResource FlyItem}" Content="另存为...      Ctrl+Shift+S" Click="SaveAs_Click"/>
+                        <Separator Background="{DynamicResource BorderBrushKey}" Margin="4,4"/>
+                        <Button Style="{StaticResource FlyItem}" Content="查找...        Ctrl+F" Click="Find_Click"/>
+                        <Button Style="{StaticResource FlyItem}" Content="上一个标签" Click="PrevTab_Click"/>
+                        <Button Style="{StaticResource FlyItem}" Content="下一个标签" Click="NextTab_Click"/>
+                        <Separator Background="{DynamicResource BorderBrushKey}" Margin="4,4"/>
+                        <Button Style="{StaticResource FlyItem}" Content="退出" Click="Exit_Click"/>
+                    </StackPanel>
+                    </Border>
+                </Grid>
+            </Popup>
+
+            <Popup x:Name="RecentPopup" PlacementTarget="{Binding ElementName=RecentBtn}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                   PopupAnimation="None" HorizontalOffset="-20" VerticalOffset="-18">
+                <Grid Margin="20">
+                    <Border Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="260" MaxWidth="480">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="1" Opacity="0.28" Color="#000000"/>
+                        </Border.Effect>
+                        <StackPanel x:Name="RecentList"/>
+                    </Border>
+                </Grid>
+            </Popup>
+        </Grid>
+
+        <!-- ===== Bottom toolbar (9 vector icons, aligned to reference screenshot) ===== -->
+        <Border x:Name="BottomBar" Grid.Row="2" Background="{DynamicResource AppBg}"
+                CornerRadius="0,0,9,9">
+        <Grid>
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource PanelBg}"
+                    BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="9" Padding="6,3">
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource ToolBtn}" Click="Open_Click" ToolTip="打开 (Ctrl+O)">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoFolder}" Width="16" Height="16"/>
+                    </Button>
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrushKey}" Margin="2,0"/>
+                    <Button Style="{StaticResource ToolBtn}" Click="ZoomIn_Click" ToolTip="放大">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoZoomIn}" Width="17" Height="17"/>
+                    </Button>
+                    <Button Style="{StaticResource ToolBtn}" Click="ZoomOut_Click" ToolTip="缩小">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoZoomOut}" Width="17" Height="17"/>
+                    </Button>
+                    <Button Style="{StaticResource ToolBtn}" Click="ZoomReset_Click" ToolTip="实际大小 (100%)">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoFit}" Width="17" Height="17"/>
+                    </Button>
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrushKey}" Margin="2,0"/>
+                    <Button Style="{StaticResource ToolBtn}" Click="PrevTab_Click" ToolTip="上一个标签">
+                        <Path Style="{StaticResource IconFill}" Data="{StaticResource IcoPrev}" Width="15" Height="15"/>
+                    </Button>
+                    <Button Style="{StaticResource ToolBtn}" Click="NextTab_Click" ToolTip="下一个标签">
+                        <Path Style="{StaticResource IconFill}" Data="{StaticResource IcoNext}" Width="15" Height="15"/>
+                    </Button>
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrushKey}" Margin="2,0"/>
+                    <Button Style="{StaticResource ToolBtn}" Click="Undo_Click" ToolTip="撤销 (Ctrl+Z)">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoRotateLeft}" Width="16" Height="16"/>
+                    </Button>
+                    <Button Style="{StaticResource ToolBtn}" Click="Redo_Click" ToolTip="重做 (Ctrl+Y)">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoRotateRight}" Width="16" Height="16"/>
+                    </Button>
+                    <Border Width="1" Height="18" Background="{DynamicResource BorderBrushKey}" Margin="2,0"/>
+                    <Button Style="{StaticResource ToolBtn}" Click="Settings_Click" ToolTip="设置">
+                        <Path Style="{StaticResource IconStroke}" Data="{StaticResource IcoGear}" Width="16" Height="16"/>
+                    </Button>
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0">
+                <TextBlock x:Name="StatusEncoding" Text="UTF-8" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,12,0"/>
+                <TextBlock x:Name="StatusFormat" Text="纯文本" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,12,0"/>
+                <TextBlock x:Name="StatusLine" Text="行 1, 列 1" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,12,0"/>
+                <TextBlock x:Name="StatusChars" Text="0 字符" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11" Margin="0,0,12,0"/>
+                <TextBlock x:Name="StatusState" Text="已保存" Foreground="{DynamicResource SubtleTextBrush}" FontSize="11"/>
+            </StackPanel>
+        </Grid>
+        </Border>
+        </Grid>
+    </Border>
+</Window>

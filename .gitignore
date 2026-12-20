@@ -1,0 +1,32 @@
+# Build outputs
+bin/
+obj/
+publish/
+out/
+Installer/
+
+# Generated icons and local backups
+icon_preview.png
+icon_preview.miora
+*.miora
+src-v1-backup/
+tools/
+
+# IDE / editor / OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Temporary files
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+*.log
