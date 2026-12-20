@@ -26,6 +26,9 @@ namespace PicNote
         // 已订阅滚动同步的 ScrollViewer。关闭标签时需解除订阅并移除，
         // 否则关闭的标签页视觉树（RichTextBox + FlowDocument）会被永久引用而无法回收。
         HashSet<ScrollViewer> _hookedScroll = new HashSet<ScrollViewer>();
+        // 最近一次已完成语法着色的文本。Editor_TextChanged 会把 doc.Text 同步为
+        // 当前编辑器文本，因此不能用 doc.Text 判断是否需要重新着色。
+        string _highlightedText = "";
 
         void UnhookScroll(ScrollViewer sv)
         {
@@ -276,6 +279,7 @@ namespace PicNote
             if (para.Inlines.Count == 0) para.Inlines.Add(new Run(string.Empty));
 
             editor.Document = flow;
+            _highlightedText = NormalizeNewlines(doc.Text);
             _suppressTextChanged = false;
 
             // Hook scroll sync for line numbers
@@ -371,7 +375,10 @@ namespace PicNote
             // 若编辑器当前内容已与文档一致（例如刚切换标签后已完成着色），
             // 不再重建 FlowDocument —— 重建会清空撤销栈，使 Ctrl+Z 失效。
             string current = GetEditorText(editor);
-            if (current == NormalizeNewlines(doc.Text)) return;
+            // 与「上次实际着色时的文本」比较，而不是与 doc.Text 比较：
+            // Editor_TextChanged 已把 doc.Text 同步成当前文本，旧判断会恒等，
+            // 导致输入后语法高亮不再刷新。
+            if (current == _highlightedText) return;
 
             int caret = GetCaretOffset(editor);
             LoadTab(doc);
