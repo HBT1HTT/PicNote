@@ -11,6 +11,7 @@ icon_preview.miora
 *.miora
 src-v1-backup/
 tools/
+.reg-backup/
 
 # IDE / editor / OS
 .vs/
