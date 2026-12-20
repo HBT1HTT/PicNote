@@ -29,6 +29,11 @@ namespace PicNote
         // 最近一次已完成语法着色的文本。Editor_TextChanged 会把 doc.Text 同步为
         // 当前编辑器文本，因此不能用 doc.Text 判断是否需要重新着色。
         string _highlightedText = "";
+        // 输入法（IME）组合态：中文/日文等输入法选字期间会进入组合态。
+        // 此时若重建 FlowDocument 会强制结束组合，导致候选框里的拼音字母直接上屏。
+        // 组合期间冻结语法高亮重建，待组合结束后再着色。
+        int _imeCompositionDepth = 0;
+        bool IsImeComposing { get { return _imeCompositionDepth > 0; } }
 
         void UnhookScroll(ScrollViewer sv)
         {
@@ -61,6 +66,11 @@ namespace PicNote
             DragOver += MainWindow_DragOver;
             PreviewKeyDown += MainWindow_PreviewKeyDown;
 
+            // 跟踪输入法组合过程：在窗口级别监听，覆盖所有标签页动态创建的 RichTextBox。
+            TextCompositionManager.AddTextInputStartHandler(this, OnTextInputStart);
+            TextCompositionManager.AddTextInputUpdateHandler(this, OnTextInputUpdate);
+            TextCompositionManager.AddTextInputHandler(this, OnTextInputEnd);
+
             _colorTimer = new System.Windows.Threading.DispatcherTimer
             {
                 Interval = TimeSpan.FromMilliseconds(250)
@@ -82,6 +92,9 @@ namespace PicNote
             Closed += (s, e) =>
             {
                 SystemEvents.UserPreferenceChanged -= SystemEvents_UserPreferenceChanged;
+                TextCompositionManager.RemoveTextInputStartHandler(this, OnTextInputStart);
+                TextCompositionManager.RemoveTextInputUpdateHandler(this, OnTextInputUpdate);
+                TextCompositionManager.RemoveTextInputHandler(this, OnTextInputEnd);
                 UnhookAllScroll();
                 RemoveWindowHook();
                 try { _colorTimer.Stop(); } catch { }
@@ -351,6 +364,22 @@ namespace PicNote
             UpdateCursorPosition();
         }
 
+        // ---------- IME composition tracking ----------
+        // 中文等输入法在选字期间通过 TextComposition 事件进入组合态。
+        // TextInputStart/Update 表示组合进行中，TextInput 表示组合已完成并上屏。
+        void OnTextInputStart(object sender, TextCompositionEventArgs e) { _imeCompositionDepth++; }
+        void OnTextInputUpdate(object sender, TextCompositionEventArgs e) { if (_imeCompositionDepth == 0) _imeCompositionDepth = 1; }
+        void OnTextInputEnd(object sender, TextCompositionEventArgs e)
+        {
+            if (_imeCompositionDepth > 0) _imeCompositionDepth--;
+            // 组合结束后再安排着色；若期间有新的组合开始，Tick 会再次让位。
+            if (!IsImeComposing && !_suppressTextChanged)
+            {
+                _colorTimer.Stop();
+                _colorTimer.Start();
+            }
+        }
+
         void Editor_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_suppressTextChanged) return;
@@ -360,6 +389,9 @@ namespace PicNote
             doc.IsDirty = true;
             UpdateLineNumbers(doc.Text);
             UpdateStatusBar();
+            // 组合期间只同步文本与行号，不启动着色定时器：
+            // 定时器触发的 LoadTab 会整体替换 Document，中断输入法组合。
+            if (IsImeComposing) return;
             _colorTimer.Stop();
             _colorTimer.Start();
         }
@@ -367,6 +399,12 @@ namespace PicNote
         void ColorTimer_Tick(object sender, EventArgs e)
         {
             _colorTimer.Stop();
+            // 输入法正在选字：让位，等组合结束（TextInput）后再着色。
+            if (IsImeComposing)
+            {
+                _colorTimer.Start();
+                return;
+            }
             var doc = Current;
             var editor = FindEditorInSelectedTab();
             if (doc == null || editor == null) return;

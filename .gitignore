@@ -31,3 +31,12 @@ __pycache__/
 *.tmp
 *.bak
 *.log
+
+# Local build/publish experiment directories
+*test/
+*-test/
+deploy-copy-test/
+fd-test/
+r2r-test/
+r2r-test2/
+r2r-single-test/
